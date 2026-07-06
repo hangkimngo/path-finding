@@ -26,5 +26,6 @@ func run() error {
 		return err
 	}
 	fmt.Println(args)
+
 	return nil
 }
