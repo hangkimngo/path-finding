@@ -2,4 +2,4 @@ package output
 
 import "pathfinder/internal/scheduler"
 
-func Print([][]scheduler.Move) string
+func Print(moves [][]scheduler.Move)
