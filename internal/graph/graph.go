@@ -24,5 +24,41 @@ func BFS(n *parser.Network, start, end string, blocked map[string]bool) []string
 	if start == end {
 		return []string{}
 	}
+	parent := map[string]string{start: ""}
+	queue := []string{start}
 
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+
+		for _, neighbour := range n.Adjancency[current] {
+			if blocked[neighbour] {
+				continue
+			}
+			if _, seen := parent[neighbour]; seen {
+				continue
+			}
+
+			parent[neighbour] = current
+			if neighbour == end {
+				return reconstruct(parent, start, end)
+			}
+			queue = append(queue, neighbour)
+		}
+	}
+	return nil
+
+}
+
+func reconstruct(parent map[string]string, start, end string) []string {
+	path := []string{end}
+	for current := end; current != start; {
+		current = parent[current]
+		path = append(path, current)
+	}
+
+	for i, j := 0, len(path)-1; i < j; i, j = i+1, j-1 {
+		path[i], path[j] = path[j], path[i]
+	}
+	return path
 }
