@@ -10,4 +10,6 @@ type Station struct {
 	x, y int
 }
 
-func ParseFile(path string) (*Network, error)
+func ParseFile(path string) (*Network, error) {
+	return &Network{}, nil
+}
