@@ -5,4 +5,6 @@ type Move struct {
 	To    string
 }
 
-func Schedule(paths [][]string, trains int) [][]Move
+func Schedule(paths [][]string, trains int) [][]Move {
+	return [][]Move{}
+}

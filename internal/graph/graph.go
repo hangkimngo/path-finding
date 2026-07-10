@@ -31,7 +31,7 @@ func BFS(n *parser.Network, start, end string, blocked map[string]bool) []string
 		current := queue[0]
 		queue = queue[1:]
 
-		for _, neighbour := range n.Adjancency[current] {
+		for _, neighbour := range n.Adjacency[current] {
 			if blocked[neighbour] {
 				continue
 			}
