@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"pathfinder/internal/cli"
+	"pathfinder/internal/parser"
 )
 
 func main() {
@@ -25,7 +26,9 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	fmt.Println(args)
+	network, err := parser.ParseFile(args.MapPath)
+
+	fmt.Println(network)
 
 	return nil
 }
