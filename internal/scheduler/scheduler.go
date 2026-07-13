@@ -9,7 +9,7 @@ type train struct {
 	done bool
 }
 
-type move struct {
+type Move struct {
 	trainID int
 	station string
 }
@@ -31,7 +31,7 @@ func Assigner(paths [][]string, trains int) []int {
 	return assigns
 }
 
-func Scheduler(paths [][]string, assigns []int) [][]move {
+func Scheduler(paths [][]string, assigns []int) [][]Move {
 	byPath := make([][]*train, len(paths))
 	for t, p := range assigns {
 		trainref := &train{id: t + 1, path: p, pos: 0}
@@ -40,12 +40,12 @@ func Scheduler(paths [][]string, assigns []int) [][]move {
 
 	occupied := make(map[string]bool)
 
-	var turns [][]move
+	var turns [][]Move
 
 	remaining := len(assigns)
 
 	for remaining > 0 {
-		var this []move
+		var this []Move
 
 		for p, trainsOnPath := range byPath {
 			path := paths[p]
@@ -80,7 +80,7 @@ func Scheduler(paths [][]string, assigns []int) [][]move {
 					departed = true
 				}
 				tr.pos = next
-				this = append(this, move{tr.id, nextStation})
+				this = append(this, Move{tr.id, nextStation})
 			}
 		}
 		sort.Slice(this, func(i, j int) bool {
