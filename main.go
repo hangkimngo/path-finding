@@ -60,9 +60,8 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	assigns := scheduler.Assigner(paths, args.Trains)
-
-	fmt.Println(scheduler.Scheduler(paths, assigns))
+	moves := scheduler.Schedule(paths, args.Trains)
+	fmt.Println(moves)
 
 >>>>>>> 68725bd (started scheduler)
 	return nil
