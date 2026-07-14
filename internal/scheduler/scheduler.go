@@ -14,7 +14,12 @@ type Move struct {
 	station string
 }
 
-func Assigner(paths [][]string, trains int) []int {
+func Schedule(paths [][]string, trains int) [][]Move {
+	trainAssignments := assigner(paths, trains)
+	return scheduler(paths, trainAssignments)
+}
+
+func assigner(paths [][]string, trains int) []int {
 	assigns := make([]int, trains)
 	counts := make([]int, len(paths))
 
@@ -31,7 +36,7 @@ func Assigner(paths [][]string, trains int) []int {
 	return assigns
 }
 
-func Scheduler(paths [][]string, assigns []int) [][]Move {
+func scheduler(paths [][]string, assigns []int) [][]Move {
 	byPath := make([][]*train, len(paths))
 	for t, p := range assigns {
 		trainref := &train{id: t + 1, path: p, pos: 0}
