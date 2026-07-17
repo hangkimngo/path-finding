@@ -2,11 +2,11 @@ package graph
 
 import "pathfinder/internal/parser"
 
-func FindPaths(n *parser.Network, start, end string, maxPaths int) ([][]string, error) {
+func FindPaths(n *parser.Network, start, end string, maxTrains int) ([][]string, error) {
 	var paths [][]string
 	blocked := make(map[string]bool)
 
-	for len(paths) < maxPaths {
+	for len(paths) < maxTrains {
 		path := BFS(n, start, end, blocked)
 		if path == nil {
 			break
