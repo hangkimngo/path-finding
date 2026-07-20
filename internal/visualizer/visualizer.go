@@ -97,13 +97,6 @@ func (v *Visualizer) PrintTurn(turn, total int, moves []scheduler.Move) {
 				current,
 				destination,
 			)
-		} else {
-			fmt.Printf("%sT%-2d%s : %-12s (waiting)\n",
-				Red,
-				trainID,
-				Reset,
-				current,
-			)
 		}
 	}
 
@@ -111,7 +104,7 @@ func (v *Visualizer) PrintTurn(turn, total int, moves []scheduler.Move) {
 	fmt.Println()
 }
 
-func (v *Visualizer) PrintSummary(turns, trains, stations int) {
+func (v *Visualizer) PrintSummary(turns int, trains int, stations int) {
 	fmt.Printf("%s==================================================%s\n", Blue, Reset)
 	fmt.Printf("%s              Simulation completed!%s\n", Blue, Reset)
 	fmt.Printf("%s==================================================%s\n\n", Blue, Reset)
