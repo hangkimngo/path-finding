@@ -1,8 +1,8 @@
 package scheduler
 
 type Move struct {
-	Train int
-	To    string
+	TrainID int
+	Station string
 }
 
 func Schedule(paths [][]string, trains int) [][]Move {

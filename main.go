@@ -29,25 +29,26 @@ func run() error {
 		return err
 	}
 	network, err := parser.ParseFile(args.MapPath)
-
-	fmt.Println(network)
+	if err != nil {
+		return err
+	}
 
 	moves := [][]scheduler.Move{
 		{
-			{Train: 1, To: "victoria"},
-			{Train: 2, To: "euston"},
+			{TrainID: 1, Station: "victoria"},
+			{TrainID: 2, Station: "euston"},
 		},
 		{
-			{Train: 1, To: "st_pancras"},
-			{Train: 2, To: "st_pancras"},
-			{Train: 3, To: "victoria"},
-			{Train: 4, To: "euston"},
+			{TrainID: 1, Station: "st_pancras"},
+			{TrainID: 2, Station: "st_pancras"},
+			{TrainID: 3, Station: "victoria"},
+			{TrainID: 4, Station: "euston"},
 		},
 		{
-			{Train: 3, To: "st_pancras"},
-			{Train: 4, To: "st_pancras"},
+			{TrainID: 3, Station: "st_pancras"},
+			{TrainID: 4, Station: "st_pancras"},
 		},
 	}
-	visualizer.Visualize(network, moves)
+	visualizer.Visualize(network, args.Start, args.Trains, moves)
 	return nil
 }
