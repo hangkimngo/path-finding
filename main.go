@@ -7,7 +7,6 @@ import (
 	"pathfinder/internal/cli"
 	"pathfinder/internal/graph"
 	"pathfinder/internal/parser"
-	"pathfinder/internal/scheduler"
 )
 
 func main() {
@@ -36,8 +35,9 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	moves := scheduler.Schedule(paths, args.Trains)
-	fmt.Println(moves)
+	fmt.Println(paths)
+	// moves := scheduler.Schedule(paths, args.Trains)
+	// fmt.Println(moves)
 
 	return nil
 }
