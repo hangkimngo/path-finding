@@ -6,7 +6,6 @@ type train struct {
 	id   int
 	path int
 	pos  int
-	done bool
 }
 
 type Move struct {
@@ -15,30 +14,62 @@ type Move struct {
 }
 
 func Schedule(paths [][]string, trains int) [][]Move {
-	trainAssignments := assigner(paths, trains)
-	return scheduler(paths, trainAssignments)
+	trainToPath := assigner(paths, trains)
+	return scheduler(paths, trainToPath)
 }
 
 func assigner(paths [][]string, trains int) []int {
-	assigns := make([]int, trains)
-	counts := make([]int, len(paths))
+	trainToPath := make([]int, trains)
+	trainsPerPath := make([]int, len(paths))
 
-	for t := range trains {
-		best, bestFinish := 0, (len(paths[0])-1)+counts[0]
-		for i := 1; i < len(paths); i++ {
-			if finish := (len(paths[i]) - 1) + counts[i]; finish < bestFinish {
-				bestFinish, best = finish, i
+	for trainIndex := range trains {
+		bestPath, bestFinishTime := 0, (len(paths[0])-1)+trainsPerPath[0]
+		for pathIndex := 1; pathIndex < len(paths); pathIndex++ {
+			if finish := (len(paths[pathIndex]) - 1) + trainsPerPath[pathIndex]; finish < bestFinishTime {
+				bestFinishTime, bestPath = finish, pathIndex
 			}
 		}
-		assigns[t] = best
-		counts[best]++
+		trainToPath[trainIndex] = bestPath
+		trainsPerPath[bestPath]++
 	}
-	return assigns
+	return trainToPath
 }
 
-func scheduler(paths [][]string, assigns []int) [][]Move {
+// canMove reports whether the train may advance one station this turn.
+func (tr *train) canMove(path []string, occupied map[string]bool, departed bool) bool {
+	end := len(path) - 1
+	if tr.pos == end {
+		return false
+	}
+	if tr.pos == 0 && departed {
+		return false
+	}
+	next := tr.pos + 1
+	if next != end && occupied[path[next]] {
+		return false
+	}
+	return true
+}
+
+// moveTrain advances the train one station, updates station occupancy, and
+// returns the resulting Move plus whether the train just arrived at the end.
+func (tr *train) moveTrain(path []string, occupied map[string]bool) (Move, bool) {
+	end := len(path) - 1
+	next := tr.pos + 1
+	if tr.pos > 0 {
+		occupied[path[tr.pos]] = false
+	}
+	arrived := next == end
+	if !arrived {
+		occupied[path[next]] = true
+	}
+	tr.pos = next
+	return Move{tr.id, path[next]}, arrived
+}
+
+func scheduler(paths [][]string, trainToPath []int) [][]Move {
 	byPath := make([][]*train, len(paths))
-	for t, p := range assigns {
+	for t, p := range trainToPath {
 		trainref := &train{id: t + 1, path: p, pos: 0}
 		byPath[p] = append(byPath[p], trainref)
 	}
@@ -47,51 +78,33 @@ func scheduler(paths [][]string, assigns []int) [][]Move {
 
 	var turns [][]Move
 
-	remaining := len(assigns)
+	remainingTrains := len(trainToPath)
 
-	for remaining > 0 {
-		var this []Move
+	for remainingTrains > 0 {
+		var turnMoves []Move
 
 		for p, trainsOnPath := range byPath {
 			path := paths[p]
-			end := len(path) - 1
 			departed := false
 
 			for _, tr := range trainsOnPath {
-				if tr.done {
+				if !tr.canMove(path, occupied, departed) {
 					continue
-				}
-				next := tr.pos + 1
-				nextStation := path[next]
-
-				if tr.pos == 0 && departed {
-					continue
-				}
-
-				if next != end && occupied[nextStation] {
-					continue
-				}
-
-				if tr.pos > 0 {
-					occupied[path[tr.pos]] = false
-				}
-				if next != end {
-					occupied[nextStation] = true
-				} else {
-					tr.done = true
-					remaining--
 				}
 				if tr.pos == 0 {
 					departed = true
 				}
-				tr.pos = next
-				this = append(this, Move{tr.id, nextStation})
+				move, arrived := tr.moveTrain(path, occupied)
+				if arrived {
+					remainingTrains--
+				}
+				turnMoves = append(turnMoves, move)
 			}
 		}
-		sort.Slice(this, func(i, j int) bool {
-			return this[i].trainID < this[j].trainID
+		sort.Slice(turnMoves, func(i, j int) bool {
+			return turnMoves[i].trainID < turnMoves[j].trainID
 		})
-		turns = append(turns, this)
+		turns = append(turns, turnMoves)
 	}
 	return turns
 }
