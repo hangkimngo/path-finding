@@ -1,16 +1,27 @@
 package graph
 
 import (
+	"fmt"
 	"pathfinder/internal/parser"
 )
 
 func FindPaths(n *parser.Network, start, end string, maxTrains int) ([][]string, error) {
+	if _, ok := n.Stations[start]; !ok {
+		return nil, fmt.Errorf("start station %q does not exist", start)
+	}
+	if _, ok := n.Stations[end]; !ok {
+		return nil, fmt.Errorf("end station %q does not exist", end)
+	}
+	if start == end {
+		return nil, fmt.Errorf("start and end station are the same: %q", start)
+	}
+
 	var paths [][]string
 	blocked := make(map[string]bool)
 
 	for len(paths) < maxTrains {
-		//path := BFS(n, start, end, blocked)
-		path := BFS2(n, start, end, blocked)
+		path := BFS(n, start, end, blocked)
+		//path := BFS2(n, end, start, blocked)
 		if path == nil {
 			break
 		}
@@ -18,6 +29,9 @@ func FindPaths(n *parser.Network, start, end string, maxTrains int) ([][]string,
 		for _, station := range path[1 : len(path)-1] {
 			blocked[station] = true
 		}
+	}
+	if len(paths) == 0 {
+		return nil, fmt.Errorf("no path exists between %s and %s", start, end)
 	}
 	return paths, nil
 }
