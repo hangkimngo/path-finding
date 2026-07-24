@@ -3,6 +3,7 @@ package visualizer
 import (
 	"fmt"
 	"pathfinder/internal/scheduler"
+	"unicode"
 )
 
 func (v *Visualizer) PrintCanvas(canvas [][]rune, occupancy map[string][]int) {
@@ -20,19 +21,30 @@ func (v *Visualizer) PrintCanvas(canvas [][]rune, occupancy map[string][]int) {
 func (v *Visualizer) PrintHeader() {
 	fmt.Printf("%3d", 0)
 	for x := 1; x <= v.MaxX; x++ {
-		fmt.Printf("%s%3d%s", Gray, x, Reset)
+		fmt.Printf("%3d", x)
 	}
 	fmt.Println()
 }
 
 func (v *Visualizer) PrintRow(y int, canvas [][]rune) {
 	fmt.Printf("%3d", y)
+
 	for x := 1; x <= v.MaxX; x++ {
-		switch cell := canvas[y][x]; {
-		case cell >= 'A' && cell <= 'Z':
+		cell := canvas[y][x]
+		if unicode.IsUpper(cell) {
 			fmt.Printf("%s%3c%s", Green, cell, Reset)
-		default:
+		} else {
 			fmt.Printf("%3c", cell)
+		}
+	}
+	if stations, ok := v.StationsByRow[y]; ok {
+		for _, s := range stations {
+			fmt.Printf("   %s%c = %s%s",
+				Gray,
+				unicode.ToUpper(rune(s.Name[0])),
+				s.Name,
+				Reset,
+			)
 		}
 	}
 	fmt.Println()
@@ -44,23 +56,9 @@ func (v *Visualizer) PrintStationInfo(y int, occupancy map[string][]int) {
 		return
 	}
 
-	//Station names
-	fmt.Printf("%3s", "")
-	currentX := 1
+	const trainsPerLine = 3
 
-	for _, s := range stations {
-		for currentX < s.X {
-			fmt.Printf("%3s", "")
-			currentX++
-		}
-
-		fmt.Printf("%s%s%s", Gray, s.Name, Reset)
-		currentX = s.X + 1
-	}
-
-	fmt.Println()
-
-	// Trains
+	// Skip rows that have no trains
 	hasTrain := false
 	for _, s := range stations {
 		if len(occupancy[s.Name]) > 0 {
@@ -68,30 +66,58 @@ func (v *Visualizer) PrintStationInfo(y int, occupancy map[string][]int) {
 			break
 		}
 	}
-
 	if !hasTrain {
 		return
 	}
 
-	fmt.Printf("%3s", "")
-	currentX = 1
-
+	// Find the maximum number of train lines needed on this row
+	maxLines := 0
 	for _, s := range stations {
-		for currentX < s.X {
-			fmt.Printf("%3s", "")
-			currentX++
+		lines := (len(occupancy[s.Name]) + trainsPerLine - 1) / trainsPerLine
+		if lines > maxLines {
+			maxLines = lines
 		}
-
-		for _, id := range occupancy[s.Name] {
-			fmt.Printf("%sT%d %s", Red, id, Reset)
-		}
-
-		currentX = s.X + 1
 	}
 
-	fmt.Println()
+	// Print train lines
+	for line := 0; line < maxLines; line++ {
+		fmt.Printf("%3s", "")
+
+		currentCol := 1
+
+		for _, s := range stations {
+			// Move the cursor to the station column.
+			targetCol := (s.X-1)*3 + 1
+			for currentCol < targetCol {
+				fmt.Print(" ")
+				currentCol++
+			}
+
+			// Print up to trainsPerLine trains for this line.
+			start := line * trainsPerLine
+			end := start + trainsPerLine
+			trains := occupancy[s.Name]
+
+			if start < len(trains) {
+				if end > len(trains) {
+					end = len(trains)
+				}
+
+				for _, id := range trains[start:end] {
+					text := fmt.Sprintf("T%d ", id)
+					fmt.Printf("%s%s%s", Red, text, Reset)
+					currentCol += len(text)
+				}
+			}
+		}
+
+		fmt.Println()
+	}
+
 }
+
 func (v *Visualizer) PrintTurn(turn, total int, moves []scheduler.Move) {
+	fmt.Println()
 	fmt.Printf("%s==================================================%s\n", Blue, Reset)
 	fmt.Printf("%s               TRAIN SIMULATION%s\n", Blue, Reset)
 	fmt.Printf("%s==================================================%s\n\n", Blue, Reset)
@@ -109,12 +135,14 @@ func (v *Visualizer) PrintTurn(turn, total int, moves []scheduler.Move) {
 		current := v.TrainPositions[trainID]
 
 		if destination, ok := moveMap[trainID]; ok {
-			fmt.Printf("%sT%-2d%s : %-12s -----> %s\n",
+			fmt.Printf("%sT%-2d%s : %-12s -----> %s%s%s\n",
 				Red,
 				trainID,
 				Reset,
 				current,
+				Green,
 				destination,
+				Reset,
 			)
 		}
 	}

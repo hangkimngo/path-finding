@@ -21,3 +21,4 @@ func (v *Visualizer) DrawStations(canvas [][]rune, network *parser.Network) {
 		canvas[s.Y][s.X] = unicode.ToUpper(rune(s.Name[0]))
 	}
 }
+
