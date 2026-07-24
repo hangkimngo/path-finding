@@ -5,9 +5,13 @@ import (
 	"fmt"
 	"log"
 	"pathfinder/internal/cli"
+	"pathfinder/internal/graph"
 	"pathfinder/internal/parser"
 	"pathfinder/internal/scheduler"
+<<<<<<< HEAD
 	"pathfinder/internal/visualizer"
+=======
+>>>>>>> 68725bd (started scheduler)
 )
 
 func main() {
@@ -32,6 +36,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
+<<<<<<< HEAD
 
 	moves := [][]scheduler.Move{
 		{
@@ -50,5 +55,15 @@ func run() error {
 		},
 	}
 	visualizer.Visualize(network, args.Start, args.Trains, moves)
+=======
+	paths, err := graph.FindPaths(network, args.Start, args.End, args.Trains)
+	if err != nil {
+		return err
+	}
+	assigns := scheduler.Assigner(paths, args.Trains)
+
+	fmt.Println(scheduler.Scheduler(paths, assigns))
+
+>>>>>>> 68725bd (started scheduler)
 	return nil
 }
