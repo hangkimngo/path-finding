@@ -7,6 +7,8 @@ import (
 	"pathfinder/internal/cli"
 	"pathfinder/internal/graph"
 	"pathfinder/internal/parser"
+	"pathfinder/internal/scheduler"
+	"pathfinder/internal/visualizer"
 )
 
 func main() {
@@ -39,5 +41,22 @@ func run() error {
 	// moves := scheduler.Schedule(paths, args.Trains)
 	// fmt.Println(moves)
 
+	moves := [][]scheduler.Move{
+		{
+			{Train: 1, To: "victoria"},
+			{Train: 2, To: "euston"},
+		},
+		{
+			{Train: 1, To: "st_pancras"},
+			{Train: 2, To: "st_pancras"},
+			{Train: 3, To: "victoria"},
+			{Train: 4, To: "euston"},
+		},
+		{
+			{Train: 3, To: "st_pancras"},
+			{Train: 4, To: "st_pancras"},
+		},
+	}
+	visualizer.Visualize(network, moves)
 	return nil
 }
