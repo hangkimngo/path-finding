@@ -10,7 +10,7 @@ func FindPaths(n *parser.Network, start, end string, maxTrains int) ([][]string,
 
 	for len(paths) < maxTrains {
 		//path := BFS(n, start, end, blocked)
-		path := BFS2(n, start, end, blocked)
+		path := BFS2(n, end, start, blocked)
 		if path == nil {
 			break
 		}
