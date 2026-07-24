@@ -9,8 +9,8 @@ type train struct {
 }
 
 type Move struct {
-	trainID int
-	station string
+	TrainID int
+	Station string
 }
 
 func Schedule(paths [][]string, trains int) [][]Move {
@@ -102,7 +102,7 @@ func scheduler(paths [][]string, trainToPath []int) [][]Move {
 			}
 		}
 		sort.Slice(turnMoves, func(i, j int) bool {
-			return turnMoves[i].trainID < turnMoves[j].trainID
+			return turnMoves[i].TrainID < turnMoves[j].TrainID
 		})
 		turns = append(turns, turnMoves)
 	}

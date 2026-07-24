@@ -3,6 +3,7 @@ package parser
 import (
 	"bufio"
 	"errors"
+	"fmt"
 	"os"
 	"regexp"
 	"strconv"
@@ -142,7 +143,7 @@ func ParseStation(line string) (*Station, error) {
 		return nil, errors.New("invalid x coordinate")
 	}
 	if x <= 0 {
-		return nil, errors.New("x coordinate must be a positive integer")
+		return nil, fmt.Errorf("%s's x coordinate must be a positive integer ", name)
 	}
 	y, err := strconv.Atoi(yStr)
 	if err != nil {
