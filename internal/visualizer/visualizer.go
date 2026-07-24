@@ -57,7 +57,7 @@ func (v *Visualizer) Init(network *parser.Network) {
 	}
 
 	v.Width = v.MaxX + 1
-	v.Height = v.MaxY + 2
+	v.Height = v.MaxY + 3
 }
 
 func ClearScreen() {
