@@ -8,8 +8,7 @@ func (v *Visualizer) InitTrainPositions(start string, trains int) {
 	}
 }
 
-// UpdateTrainPositions updates each train's current station
-// after one simulation turn.
+// UpdateTrainPositions updates each train's current station after one simulation turn
 func (v *Visualizer) UpdateTrainPositions(turn []scheduler.Move) {
 	for _, move := range turn {
 		v.TrainPositions[move.TrainID] = move.Station

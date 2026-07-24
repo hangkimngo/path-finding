@@ -20,7 +20,7 @@ func Visualize(network *parser.Network, start string, trainCount int, moves [][]
 	v := NewVisualizer(network)
 
 	canvas := v.NewCanvas()
-	v.DrawConnections(canvas, network)
+	// v.DrawConnections(canvas, network)
 	v.DrawStations(canvas, network)
 
 	v.InitTrainPositions(start, trainCount)

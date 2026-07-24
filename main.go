@@ -38,25 +38,8 @@ func run() error {
 		return err
 	}
 	fmt.Println(paths)
-	// moves := scheduler.Schedule(paths, args.Trains)
-	// fmt.Println(moves)
-
-	moves := [][]scheduler.Move{
-		{
-			{Train: 1, To: "victoria"},
-			{Train: 2, To: "euston"},
-		},
-		{
-			{Train: 1, To: "st_pancras"},
-			{Train: 2, To: "st_pancras"},
-			{Train: 3, To: "victoria"},
-			{Train: 4, To: "euston"},
-		},
-		{
-			{Train: 3, To: "st_pancras"},
-			{Train: 4, To: "st_pancras"},
-		},
-	}
-	visualizer.Visualize(network, moves)
+	moves := scheduler.Schedule(paths, args.Trains)
+	fmt.Println(moves)
+	visualizer.Visualize(network, args.Start, args.Trains, moves)
 	return nil
 }
