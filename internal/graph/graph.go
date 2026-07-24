@@ -1,13 +1,16 @@
 package graph
 
-import "pathfinder/internal/parser"
+import (
+	"pathfinder/internal/parser"
+)
 
-func FindPaths(n *parser.Network, start, end string, maxPaths int) ([][]string, error) {
+func FindPaths(n *parser.Network, start, end string, maxTrains int) ([][]string, error) {
 	var paths [][]string
 	blocked := make(map[string]bool)
 
-	for len(paths) < maxPaths {
-		path := BFS(n, start, end, blocked)
+	for len(paths) < maxTrains {
+		//path := BFS(n, start, end, blocked)
+		path := BFS2(n, start, end, blocked)
 		if path == nil {
 			break
 		}
@@ -16,8 +19,41 @@ func FindPaths(n *parser.Network, start, end string, maxPaths int) ([][]string, 
 			blocked[station] = true
 		}
 	}
-
 	return paths, nil
+}
+
+func BFS2(n *parser.Network, start, end string, blocked map[string]bool) []string {
+	if start == end {
+		return []string{}
+	}
+
+	parent := map[string]string{start: ""}
+	queue := []string{start}
+
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+		for _, neighbour := range n.Adjacency[current] {
+			if blocked[neighbour] {
+				continue
+			}
+			if _, seen := parent[neighbour]; seen {
+				continue
+			}
+			parent[neighbour] = current
+			if neighbour == end {
+				path := []string{end}
+				for curr := end; curr != start; {
+					curr = parent[curr]
+					path = append(path, curr)
+				}
+				return path
+			}
+
+			queue = append(queue, neighbour)
+		}
+	}
+	return nil
 }
 
 func BFS(n *parser.Network, start, end string, blocked map[string]bool) []string {
@@ -31,7 +67,7 @@ func BFS(n *parser.Network, start, end string, blocked map[string]bool) []string
 		current := queue[0]
 		queue = queue[1:]
 
-		for _, neighbour := range n.Adjancency[current] {
+		for _, neighbour := range n.Adjacency[current] {
 			if blocked[neighbour] {
 				continue
 			}

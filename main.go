@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"pathfinder/internal/cli"
+	"pathfinder/internal/graph"
 	"pathfinder/internal/parser"
 )
 
@@ -27,8 +28,16 @@ func run() error {
 		return err
 	}
 	network, err := parser.ParseFile(args.MapPath)
-
-	fmt.Println(network)
+	if err != nil {
+		return err
+	}
+	paths, err := graph.FindPaths(network, args.Start, args.End, args.Trains)
+	if err != nil {
+		return err
+	}
+	fmt.Println(paths)
+	// moves := scheduler.Schedule(paths, args.Trains)
+	// fmt.Println(moves)
 
 	return nil
 }
