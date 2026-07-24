@@ -7,11 +7,6 @@ import (
 	"pathfinder/internal/cli"
 	"pathfinder/internal/graph"
 	"pathfinder/internal/parser"
-	"pathfinder/internal/scheduler"
-<<<<<<< HEAD
-	"pathfinder/internal/visualizer"
-=======
->>>>>>> 68725bd (started scheduler)
 )
 
 func main() {
@@ -36,33 +31,13 @@ func run() error {
 	if err != nil {
 		return err
 	}
-<<<<<<< HEAD
-
-	moves := [][]scheduler.Move{
-		{
-			{TrainID: 1, Station: "victoria"},
-			{TrainID: 2, Station: "euston"},
-		},
-		{
-			{TrainID: 1, Station: "st_pancras"},
-			{TrainID: 2, Station: "st_pancras"},
-			{TrainID: 3, Station: "victoria"},
-			{TrainID: 4, Station: "euston"},
-		},
-		{
-			{TrainID: 3, Station: "st_pancras"},
-			{TrainID: 4, Station: "st_pancras"},
-		},
-	}
-	visualizer.Visualize(network, args.Start, args.Trains, moves)
-=======
 	paths, err := graph.FindPaths(network, args.Start, args.End, args.Trains)
 	if err != nil {
 		return err
 	}
-	moves := scheduler.Schedule(paths, args.Trains)
-	fmt.Println(moves)
+	fmt.Println(paths)
+	// moves := scheduler.Schedule(paths, args.Trains)
+	// fmt.Println(moves)
 
->>>>>>> 68725bd (started scheduler)
 	return nil
 }
