@@ -2,13 +2,14 @@ package parser
 
 import (
 	"bufio"
-	"errors"
 	"fmt"
 	"os"
 	"regexp"
 	"strconv"
 	"strings"
 )
+
+const maxStations = 10000
 
 var stationNameRegex = regexp.MustCompile(`^[a-z0-9_]+$`)
 
@@ -48,8 +49,11 @@ func ParseFile(path string) (*Network, error) {
 	defer file.Close()
 
 	var section Section
+	var sawStations, sawConnections bool
+	lineNo := 0
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
+		lineNo++
 		line := scanner.Text()
 		line, _, _ = strings.Cut(line, "#")
 		line = strings.TrimSpace(line)
@@ -60,9 +64,11 @@ func ParseFile(path string) (*Network, error) {
 		switch line {
 		case "stations:":
 			section = Stations
+			sawStations = true
 			continue
 		case "connections:":
 			section = Connections
+			sawConnections = true
 			continue
 		}
 
@@ -70,39 +76,50 @@ func ParseFile(path string) (*Network, error) {
 		case Stations:
 			station, err := ParseStation(line)
 			if err != nil {
-				return nil, err
+				return nil, fmt.Errorf("%w on line %d", err, lineNo)
 			}
 			if _, exists := network.Stations[station.Name]; exists {
-				return nil, errors.New("duplicate station name")
+				return nil, fmt.Errorf("duplicate station name %q on line %d", station.Name, lineNo)
 			}
 			key := CoordinateKey(station.X, station.Y)
 			if _, exists := seenCoordinates[key]; exists {
-				return nil, errors.New("duplicate station coordinates")
+				return nil, fmt.Errorf("two stations share coordinates (%d,%d) on line %d", station.X, station.Y, lineNo)
+			}
+			if len(network.Stations) >= maxStations {
+				return nil, fmt.Errorf("map contains more than %d stations", maxStations)
 			}
 			seenCoordinates[key] = struct{}{}
 			network.Stations[station.Name] = station
 		case Connections:
 			connection, err := ParseConnection(line)
 			if err != nil {
-				return nil, err
+				return nil, fmt.Errorf("%w on line %d", err, lineNo)
 			}
 			if _, ok := network.Stations[connection.From]; !ok {
-				return nil, errors.New("connection references unknown station: " + connection.From)
+				return nil, fmt.Errorf("connection on line %d references unknown station %q", lineNo, connection.From)
 			}
 			if _, ok := network.Stations[connection.To]; !ok {
-				return nil, errors.New("connection references unknown station: " + connection.To)
+				return nil, fmt.Errorf("connection on line %d references unknown station %q", lineNo, connection.To)
 			}
 			key := ConnectionKey(connection.From, connection.To)
 			if _, exists := seenConnections[key]; exists {
-				return nil, errors.New("duplicate connection")
+				return nil, fmt.Errorf("duplicate connection between %s and %s on line %d", connection.From, connection.To, lineNo)
 			}
 			seenConnections[key] = struct{}{}
 			network.Adjacency[connection.From] = append(network.Adjacency[connection.From], connection.To)
 			network.Adjacency[connection.To] = append(network.Adjacency[connection.To], connection.From)
+		default:
+			return nil, fmt.Errorf("unexpected content on line %d before any section header", lineNo)
 		}
 	}
 	if err := scanner.Err(); err != nil {
 		return nil, err
+	}
+	if !sawStations {
+		return nil, fmt.Errorf("map has no %q section", "stations:")
+	}
+	if !sawConnections {
+		return nil, fmt.Errorf("map has no %q section", "connections:")
 	}
 	return network, nil
 }
@@ -110,13 +127,13 @@ func ParseFile(path string) (*Network, error) {
 func ParseConnection(line string) (*Connection, error) {
 	parts := strings.Split(line, "-")
 	if len(parts) != 2 {
-		return nil, errors.New("connection must contain exactly 2 fields")
+		return nil, fmt.Errorf("connection %q must contain exactly 2 fields", line)
 	}
 
 	from := strings.TrimSpace(parts[0])
 	to := strings.TrimSpace(parts[1])
 	if from == "" || to == "" {
-		return nil, errors.New("invalid connection")
+		return nil, fmt.Errorf("invalid connection %q", line)
 	}
 
 	connection := Connection{
@@ -129,28 +146,28 @@ func ParseConnection(line string) (*Connection, error) {
 func ParseStation(line string) (*Station, error) {
 	parts := strings.Split(line, ",")
 	if len(parts) != 3 {
-		return nil, errors.New("station must contain exactly 3 fields")
+		return nil, fmt.Errorf("station %q must contain exactly 3 fields", line)
 	}
 
 	name := strings.TrimSpace(parts[0])
 	xStr := strings.TrimSpace(parts[1])
 	yStr := strings.TrimSpace(parts[2])
 	if !stationNameRegex.MatchString(name) {
-		return nil, errors.New("invalid station name")
+		return nil, fmt.Errorf("invalid station name %q", name)
 	}
 	x, err := strconv.Atoi(xStr)
 	if err != nil {
-		return nil, errors.New("invalid x coordinate")
+		return nil, fmt.Errorf("x coordinate %q is not a valid integer", xStr)
 	}
 	if x <= 0 {
-		return nil, fmt.Errorf("%s's x coordinate must be a positive integer ", name)
+		return nil, fmt.Errorf("x coordinate %d must be a positive integer", x)
 	}
 	y, err := strconv.Atoi(yStr)
 	if err != nil {
-		return nil, errors.New("invalid y coordinate")
+		return nil, fmt.Errorf("y coordinate %q is not a valid integer", yStr)
 	}
 	if y <= 0 {
-		return nil, errors.New("y coordinate must be a positive integer")
+		return nil, fmt.Errorf("y coordinate %d must be a positive integer", y)
 	}
 	station := Station{
 		Name: name,
