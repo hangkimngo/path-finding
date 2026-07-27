@@ -9,16 +9,6 @@ import (
 
 const infCost = int(1) << 30
 
-// FindPaths returns up to maxTrains station-to-station routes between start
-// and end, chosen to minimise the number of turns needed to move maxTrains
-// trains across them (see turnsFor).
-//
-// The returned routes never share an intermediate station: internally this
-// is enforced by giving every non-terminal station a unit-capacity node in
-// the flow network below, and scheduler.Schedule relies on that invariant to
-// avoid two trains ever entering the same station in the same turn. A future
-// change to route selection must preserve interior-vertex-disjointness or
-// re-introduce an explicit occupancy check in the scheduler.
 func FindPaths(n *parser.Network, start, end string, maxTrains int) ([][]string, error) {
 	if _, ok := n.Stations[start]; !ok {
 		return nil, fmt.Errorf("start station %q does not exist", start)
@@ -65,7 +55,7 @@ func FindPaths(n *parser.Network, start, end string, maxTrains int) ([][]string,
 	var bestPaths [][]string
 	bestTurns := infCost
 
-	for k := 0; k < maxTrains; k++ {
+	for k := range maxTrains {
 		prevEdge, dist, ok := g.shortestAugmentingPath(source, sink)
 		if !ok {
 			break
