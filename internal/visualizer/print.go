@@ -10,7 +10,7 @@ func (v *Visualizer) PrintCanvas(canvas [][]rune, occupancy map[string][]int) {
 	// X coordinate
 	v.PrintHeader()
 	//Draw each row
-	for y := 1; y <= v.MaxY; y++ {
+	for y := 0; y <= v.MaxY; y++ {
 		//Draw background row and station symbol at its cordinate
 		v.PrintRow(y, canvas)
 		//Draw station name trains below stations on  this row
@@ -19,8 +19,8 @@ func (v *Visualizer) PrintCanvas(canvas [][]rune, occupancy map[string][]int) {
 }
 
 func (v *Visualizer) PrintHeader() {
-	fmt.Printf("%3d", 0)
-	for x := 1; x <= v.MaxX; x++ {
+	fmt.Printf("%3s", "")
+	for x := 0; x <= v.MaxX; x++ {
 		fmt.Printf("%3d", x)
 	}
 	fmt.Println()
@@ -29,7 +29,7 @@ func (v *Visualizer) PrintHeader() {
 func (v *Visualizer) PrintRow(y int, canvas [][]rune) {
 	fmt.Printf("%3d", y)
 
-	for x := 1; x <= v.MaxX; x++ {
+	for x := 0; x <= v.MaxX; x++ {
 		cell := canvas[y][x]
 		if unicode.IsUpper(cell) {
 			fmt.Printf("%s%3c%s", Green, cell, Reset)
