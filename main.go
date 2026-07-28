@@ -38,9 +38,18 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	fmt.Println(paths)
+	// fmt.Println(paths)
 	moves := scheduler.Schedule(paths, args.Trains)
-	fmt.Println(moves)
+
 	visualizer.Visualize(network, args.Start, args.Trains, moves)
+	fmt.Println()
+	for _, move := range moves {
+		for _, train := range move {
+			fmt.Printf("T%d-%s ", train.TrainID, train.Station)
+		}
+		fmt.Println()
+
+	}
+
 	return nil
 }

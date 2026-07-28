@@ -159,14 +159,14 @@ func ParseStation(line string) (*Station, error) {
 	if err != nil {
 		return nil, fmt.Errorf("x coordinate %q is not a valid integer", xStr)
 	}
-	if x <= 0 {
+	if x < 0 {
 		return nil, fmt.Errorf("x coordinate %d must be a positive integer", x)
 	}
 	y, err := strconv.Atoi(yStr)
 	if err != nil {
 		return nil, fmt.Errorf("y coordinate %q is not a valid integer", yStr)
 	}
-	if y <= 0 {
+	if y < 0 {
 		return nil, fmt.Errorf("y coordinate %d must be a positive integer", y)
 	}
 	station := Station{
